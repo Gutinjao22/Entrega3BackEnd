@@ -1,0 +1,595 @@
+1.Movies Controller
+1. Adicionar Filme
+Endpoint: POST /movies Descrição: Cadastra um novo filme no sistema.
+
+Request (form-data)
+
+| Campo | Tipo | Obrigatório | Descrição | Exemplo | 
+|---|---|---|---|---| 
+| title | String | Sim | Título do filme | "Filme Exemplo" | 
+| genres | List<String> | Sim | Lista de gêneros | ["Ação", "Aventura"] | 
+| image | File | Sim | Poster do filme | poster.jpg | 
+| ... | ... | ... | 
+
+Response
+Código: 201 Created Corpo da resposta: (ResponseMovie)
+
+JSON
+{
+  "id": "uuid-do-filme-gerado",
+  "title": "Filme Exemplo",
+  "genres": ["Ação", "Aventura"],
+  "imageId": "uuid-da-imagem-salva",
+  "inExibition": true,
+  "...": "..."
+}
+______________________________________
+2.Buscar Filmes (Paginação e Filtro)
+Endpoint: GET /movies Descrição: Recupera uma lista de filmes com paginação, ordenação e filtros.
+
+Parâmetros (Query Params)
+
+| Campo | Tipo | Descrição  | Exemplo |
+|---|---|---|---|---| 
+page | Integer | Número da página (Padrão: 0) | 0
+size | Integer | Quantidade por página (Padrão: 10) | 10
+sortBy | String | Campo de ordenação (Padrão: title) | releaseDate
+direction | String,Direção da ordenação (Padrão: asc) | desc
+title | String | Filtro por título (Opcional) | """Aventura"""
+genres | List<String> | Filtro por gêneros (Opcional) | "[""Ação"", ""Comédia""]"
+
+Response
+Código: 200 OK Corpo da resposta: (Page<ResponseMovie>)
+
+JSON
+{
+  "content": [
+    {
+      "id": "uuid-filme-1",
+      "title": "Filme Exemplo 1",
+      "genres": ["Ação"],
+      "..." : "..."
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 10,
+    "totalPages": 1,
+    "totalElements": 1
+  }
+}
+___________________________________
+3. Buscar Filme por ID
+Endpoint: GET /movies/{movieId} Descrição: Recupera os detalhes de um filme específico.
+
+Response
+Código: 200 OK Corpo da resposta: (ResponseMovie)
+
+JSON
+
+{
+  "id": "uuid-do-filme-buscado",
+  "title": "Filme Exemplo",
+  "genres": ["Ação", "Aventura"],
+  "imageId": "uuid-da-imagem",
+  "inExibition": true,
+  "...": "..."
+}
+_____________________________________
+4. Atualizar Filme (Parcial)
+Endpoint: PATCH /movies/{movieId} Descrição: Atualiza dados de um filme existente (ex: título, poster).
+
+Request (form-data)
+
+| Campo | Tipo | Obrigatório | Descrição | Exemplo | 
+|---|---|---|---|---| 
+| title | String | Não | Novo título do filme | "Título Atualizado" | 
+| image | File | Não | Novo poster do filme | novo_poster.jpg | 
+| ... | ... | ... | 
+(Outros campos do RequestMovieUpdate) | |
+
+JSON
+{
+  "id": "uuid-do-filme-atualizado",
+  "title": "Título Atualizado",
+  "imageId": "uuid-da-nova-imagem",
+  "...": "..."
+}
+
+Retirar Filme de Exibição
+Endpoint: PATCH /movies/out/{movieId} Descrição: Marca um filme como "fora de exibição".
+
+Response
+Código: 200 OK Corpo da resposta: (ResponseMovie atualizado)
+
+JSON
+
+{
+  "id": "uuid-do-filme",
+  "title": "Filme Exemplo",
+  "inExibition": false,
+  "...": "..."
+}
+_______________________________________
+5. Remover Filme
+Endpoint: DELETE /movies/{movieId} Descrição: Exclui um filme do banco de dados.
+
+Response
+Código: 200 OK Corpo da resposta: (Vazio)
+_________________________________________________________________________________________________________________
+4. Rooms Controller
+
+1. Criar Sala
+Endpoint: POST /rooms Descrição: Cadastra uma nova sala de cinema.
+
+Request (application/json)
+Baseado em @RequestBody @Valid RequestRoom
+
+JSON
+
+{
+  "name": "Sala 1",
+  "type": "IMAX",
+  "capacity": 150
+}
+
+Response
+Código: 201 Created Corpo da resposta: (ResponseRoom)
+
+JSON
+
+{
+  "id": "uuid-da-sala-gerado",
+  "name": "Sala 1",
+  "type": "IMAX",
+  "capacity": 150
+}
+____________________________
+2. Atualizar Sala
+Endpoint: PATCH /rooms/{roomId} Descrição: Atualiza os dados de uma sala existente.
+
+Request (application/json)
+Baseado em @RequestBody RequestRoom
+
+JSON
+
+{
+  "name": "Sala 1 - VIP",
+  "type": "VIP",
+  "capacity": 140
+}
+_______________________________
+3. Buscar Todas as Salas
+Endpoint: GET /rooms Descrição: Recupera uma lista com todas as salas cadastradas.
+
+Response
+Código: 200 OK Corpo da resposta: (List<ResponseRoom>)
+
+JSON
+
+[
+  {
+    "id": "uuid-sala-1",
+    "name": "Sala 1 - VIP",
+    "type": "VIP",
+    "capacity": 140
+  },
+  {
+    "id": "uuid-sala-2",
+    "name": "Sala 2",
+    "type": "STANDARD",
+    "capacity": 100
+  }
+]
+______________________________
+4. Buscar Sala por ID
+Endpoint: GET /rooms/{roomId} Descrição: Recupera os detalhes de uma sala específica.
+
+Response
+Código: 200 OK Corpo da resposta: (ResponseRoom)
+
+JSON
+
+{
+  "id": "uuid-da-sala-buscada",
+  "name": "Sala 1 - VIP",
+  "type": "VIP",
+  "capacity": 140
+}
+______________________________________________________________________________________________________________________
+
+4. Seats Controller
+1. Adicionar Assento
+Endpoint: POST /seats Descrição: Cadastra um novo assento e o associa a uma sala.
+
+Request (application/json)
+Baseado em @RequestBody @Valid RequestSeats
+
+JSON
+
+{
+  "roomId": "uuid-da-sala",
+  "seatNumber": "A1",
+  "type": "STANDARD"
+}
+
+Response
+Código: 201 Created Corpo da resposta: (ResponseSeats)
+
+JSON
+
+{
+  "id": "uuid-do-assento-gerado",
+  "roomId": "uuid-da-sala",
+  "seatNumber": "A1",
+  "type": "STANDARD",
+  "available": true
+}
+________________________________
+2. Buscar Assentos por Sala
+Endpoint: GET /seats/room/{roomId} Descrição: Recupera uma lista com todos os assentos de uma sala específica.
+
+Response
+Código: 200 OK Corpo da resposta: (List<ResponseSeats>)
+
+JSON
+
+[
+  {
+    "id": "uuid-assento-1",
+    "roomId": "uuid-da-sala",
+    "seatNumber": "A1",
+    "type": "STANDARD",
+    "available": true
+  },
+  {
+    "id": "uuid-assento-2",
+    "roomId": "uuid-da-sala",
+    "seatNumber": "A2",
+    "type": "STANDARD",
+    "available": false
+  }
+]
+___________________________
+3. Buscar Assento por ID
+Endpoint: GET /seats/{seatId} Descrição: Recupera os detalhes de um assento específico.
+
+Response
+Código: 200 OK Corpo da resposta: (ResponseSeats)
+
+JSON
+
+{
+  "id": "uuid-do-assento-buscado",
+  "roomId": "uuid-da-sala",
+  "seatNumber": "A1",
+  "type": "STANDARD",
+  "available": true
+}
+______________________________
+4. Atualizar Assento
+Endpoint: PATCH /seats/{seatId} Descrição: Atualiza os dados de um assento (ex: mudar o tipo).
+
+Request (application/json)
+Baseado em @RequestBody RequestSeats
+
+JSON
+
+{
+  "seatNumber": "A1-VIP",
+  "type": "VIP"
+}
+
+Response
+Código: 200 OK Corpo da resposta: (ResponseSeats atualizado)
+
+JSON
+
+{
+  "id": "uuid-do-assento-atualizado",
+  "roomId": "uuid-da-sala",
+  "seatNumber": "A1-VIP",
+  "type": "VIP",
+  "available": true
+}
+____________________________
+5. Desabilitar Assento
+Endpoint: PATCH /seats/disable/{seatId} Descrição: Desabilita um assento (torna available = false).
+
+Response
+Código: 200 OK Corpo da resposta: (Vazio)
+_____________________________________________________________________________________________________________________
+
+5. Sessions Controller
+1. Buscar Sessão por ID
+Endpoint: GET /sessions/{sessionId} Descrição: Recupera os detalhes de uma sessão específica.
+
+Response
+Código: 200 OK Corpo da resposta: (ResponseSession)
+
+JSON
+
+{
+  "id": "uuid-da-sessao-buscada",
+  "movie": { "id": "uuid-do-filme", "title": "Filme Exemplo" },
+  "room": { "id": "uuid-da-sala", "name": "Sala 1" },
+  "startTime": "2025-10-31T19:00:00",
+  "endTime": "2025-10-31T21:15:00",
+  "price": 35.00
+}
+_________________________________
+2. Buscar Sessões por Filme (Paginação)
+Endpoint: GET /sessions/movie/{movieId} Descrição: Recupera sessões paginadas de um filme, com filtro opcional por data.
+
+Parâmetros (Query Params)
+
+|Campo |	Tipo |	Descrição |	Exemplo |
+date |	LocalDate |	Filtra sessões por data (Opcional) |	2025-10-31
+page |	Integer |	Número da página (Padrão: 0) |	0
+size |	Integer |	Quantidade por página (Padrão: 10) |	10
+sortBy |	String |	Campo de ordenação (Padrão: startTime) |	price
+direction |	String |	Direção da ordenação (Padrão: asc) |	desc
+
+Response
+Código: 200 OK Corpo da resposta: (Page<ResponseSession>)
+
+JSON
+
+{
+  "content": [
+    {
+      "id": "uuid-sessao-1",
+      "movie": { "id": "uuid-do-filme", "title": "Filme Exemplo" },
+      "room": { "id": "uuid-sala-1", "name": "Sala 1" },
+      "startTime": "2025-10-31T19:00:00",
+      "endTime": "2025-10-31T21:15:00",
+      "price": 35.00
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 10,
+    "totalPages": 1,
+    "totalElements": 1
+  }
+}
+____________________________
+3. Criar Sessão
+Endpoint: POST /sessions Descrição: Cadastra uma nova sessão de um filme em uma sala e horário.
+
+Request (application/json)
+Baseado em @RequestBody @Valid RequestSession
+
+JSON
+
+{
+  "movieId": "uuid-do-filme-a-exibir",
+  "roomId": "uuid-da-sala",
+  "startTime": "2025-11-01T18:30:00",
+  "price": 40.00
+}
+
+Response
+Código: 201 Created Corpo da resposta: (ResponseSession)
+
+JSON
+
+{
+  "id": "uuid-da-sessao-gerada",
+  "movie": { "id": "uuid-do-filme-a-exibir", "title": "Filme Exemplo" },
+  "room": { "id": "uuid-da-sala", "name": "Sala 1" },
+  "startTime": "2025-11-01T18:30:00",
+  "endTime": "2025-11-01T20:45:00",
+  "price": 40.00
+}
+__________________________________________________________________________________________________
+
+6. Tickets Controller
+
+1. Criar Ingresso (Venda)
+Endpoint: POST /tickets Descrição: Realiza a "venda" de um ingresso para uma sessão e assento específicos.
+
+Request (application/json)
+Baseado em @RequestBody @Valid RequestTicket
+
+JSON
+
+{
+  "sessionId": "uuid-da-sessao-desejada",
+  "seatId": "uuid-do-assento-escolhido"
+}
+
+Response
+Código: 201 Created Corpo da resposta: (ResponseTicket)
+JSON
+
+{
+  "id": "uuid-do-ingresso-gerado",
+  "purchaseTime": "2025-10-31T10:30:00",
+  "session": {
+    "id": "uuid-da-sessao-desejada",
+    "movie": { "title": "Filme Exemplo" },
+    "room": { "name": "Sala 1" },
+    "startTime": "2025-10-31T19:00:00",
+    "price": 35.00
+  },
+  "seat": {
+    "id": "uuid-do-assento-escolhido",
+    "seatNumber": "A1"
+  }
+}
+_______________________
+2. Buscar Todos os Ingressos
+Endpoint: GET /tickets Descrição: Recupera uma lista com todos os ingressos vendidos.
+
+Response
+Código: 200 OK Corpo da resposta: (List<ResponseTicket>)
+
+JSON
+
+[
+  {
+    "id": "uuid-ingresso-1",
+    "purchaseTime": "2025-10-31T10:30:00",
+    "session": { ... },
+    "seat": { ... }
+  },
+  {
+    "id": "uuid-ingresso-2",
+    "purchaseTime": "2025-10-31T10:32:00",
+    "session": { ... },
+    "seat": { ... }
+  }
+]
+___________________
+3. Buscar Ingresso por ID
+Endpoint: GET /tickets/{ticketId} Descrição: Recupera os detalhes de um ingresso específico.
+
+Response
+Código: 200 OK Corpo da resposta: (ResponseTicket)
+
+JSON
+
+{
+  "id": "uuid-do-ingresso-buscado",
+  "purchaseTime": "2025-10-31T10:30:00",
+  "session": { ... },
+  "seat": { ... }
+}
+_________________________________________________________________________________________________
+7. Users Controller
+1. Login de Usuário
+Endpoint: POST /users/login Descrição: Autentica um usuário e retorna um token de acesso.
+
+Request (application/json)
+Baseado em @RequestBody @Valid LoginDto
+
+JSON
+
+{
+  "email": "usuario@exemplo.com",
+  "password": "senha123"
+}
+
+Response
+Código: 200 OK Corpo da resposta: (Retorna uma String contendo o Token JWT)
+______________________________
+2. Registrar Administrador
+Endpoint: POST /users/admin Descrição: Cadastra um novo usuário com a função (role) de ADMIN.
+
+Request (application/json)
+Baseado em @RequestBody @Valid RequestUser
+
+JSON
+
+{
+  "name": "Nome do Admin",
+  "email": "admin@exemplo.com",
+  "password": "senhaForte123"
+}
+
+Response
+Código: 201 Created Corpo da resposta: (ResponseUser)
+
+JSON
+
+{
+  "id": "uuid-do-admin-gerado",
+  "name": "Nome do Admin",
+  "email": "admin@exemplo.com",
+  "role": "ADMIN"
+}
+_______________________________
+3. Registrar Funcionário
+Endpoint: POST /users/employee Descrição: Cadastra um novo usuário com a função (role) de EMPLOYEE.
+
+Request (application/json)
+Baseado em @RequestBody @Valid RequestUser
+
+JSON
+
+{
+  "name": "Nome do Funcionário",
+  "email": "funcionario@exemplo.com",
+  "password": "senhaForte123"
+}
+
+Response
+Código: 201 Created Corpo da resposta: (ResponseUser)
+
+JSON
+
+{
+  "id": "uuid-do-funcionario-gerado",
+  "name": "Nome do Funcionário",
+  "email": "funcionario@exemplo.com",
+  "role": "EMPLOYEE"
+}
+___________________
+4. Registrar Cliente
+Endpoint: POST /users/client Descrição: Cadastra um novo usuário com a função (role) de CLIENT.
+
+Request (application/json)
+Baseado em @RequestBody @Valid RequestUser
+
+JSON
+
+{
+  "name": "Nome do Cliente",
+  "email": "cliente@exemplo.com",
+  "password": "senha123"
+}
+
+Response
+Código: 201 Created Corpo da resposta: (ResponseUser)
+
+JSON
+
+{
+  "id": "uuid-do-cliente-gerado",
+  "name": "Nome do Cliente",
+  "email": "cliente@exemplo.com",
+  "role": "CLIENT"
+}
+____________
+5. Buscar Dados da Própria Conta
+Endpoint: GET /users/account Descrição: Recupera os dados do usuário atualmente autenticado (via token).
+
+Response
+Código: 200 OK Corpo da resposta: (ResponseUser)
+JSON
+
+{
+  "id": "uuid-do-usuario-logado",
+  "name": "Nome do Cliente",
+  "email": "cliente@exemplo.com",
+  "role": "CLIENT"
+}
+________________
+6. Atualizar Dados da Própria Conta
+Endpoint: PATCH /users Descrição: Atualiza nome e/ou senha do usuário atualmente autenticado.
+
+Request (application/json)
+Baseado em @RequestBody @Valid RequestUserUpdate
+
+JSON
+
+{
+  "name": "Novo Nome do Cliente",
+  "password": "novaSenha123"
+}
+
+Response
+Código: 200 OK Corpo da resposta: (ResponseUser atualizado)
+JSON
+
+{
+  "id": "uuid-do-usuario-logado",
+  "name": "Novo Nome do Cliente",
+  "email": "cliente@exemplo.com",
+  "role": "CLIENT"
+}
+
+
+
+
